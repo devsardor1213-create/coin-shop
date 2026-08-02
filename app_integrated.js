@@ -400,11 +400,11 @@ function renderDashboard() {
     } else if (currentRole === 'student') {
         let me = students.find(s => s.id === currentUser.id) || currentUser;
         let allSorted = [...students].sort((a, b) => b.coins - a.coins);
-        let myGlobalRank = allSorted.findIndex(s => s.id === me.id) + 1;
+        let myGlobalRank = students.filter(s => s.coins > me.coins).length + 1;
         let groupSorted = students.filter(s => s.group_name === me.group_name).sort((a, b) => b.coins - a.coins);
-        let myGroupRank = groupSorted.findIndex(s => s.id === me.id) + 1;
+        let myGroupRank = groupSorted.filter(s => s.coins > me.coins).length + 1;
         let teacherSorted = students.filter(s => s.teacher_name === me.teacher_name).sort((a, b) => b.coins - a.coins);
-        let myTeacherRank = teacherSorted.findIndex(s => s.id === me.id) + 1;
+        let myTeacherRank = teacherSorted.filter(s => s.coins > me.coins).length + 1;
         let globPct = students.length > 0 ? Math.max(10, ((students.length - myGlobalRank + 1) / students.length) * 100) : 10;
         let grpPct = groupSorted.length > 0 ? Math.max(10, ((groupSorted.length - myGroupRank + 1) / groupSorted.length) * 100) : 10;
         let tchrPct = teacherSorted.length > 0 ? Math.max(10, ((teacherSorted.length - myTeacherRank + 1) / teacherSorted.length) * 100) : 10;
@@ -722,9 +722,15 @@ async function saveStudent() {
     const group = document.getElementById('student-group').value;
     const phone = document.getElementById('student-phone').value.trim();
     const id = document.getElementById('student-id').value;
-    const teacher = groupsState.find(g => g.name === group)?.teacher_name || (currentRole === 'teacher' ? currentUser.name : '');
+    
+    let teacher = '';
+    if (currentRole === 'admin') {
+        teacher = document.getElementById('student-teacher').value;
+    } else {
+        teacher = currentUser.name;
+    }
 
-    if (!name || !login) { showNotification("Ism va loginni kiriting!", "error"); return; }
+    if (!name || !login || (!id && !pass)) { showNotification("Barcha majburiy maydonlarni to'ldiring!", "error"); return; }
 
     try {
         const body = { name, group_name: group, teacher_name: teacher, login, password: pass, role: 'student', phone };

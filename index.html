@@ -11,7 +11,26 @@
  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
  <script>
-tailwind.config = { theme: { extend: { colors: { primary: "rgb(var(--color-primary) / <alpha-value>)", secondary: "rgb(var(--color-secondary) / <alpha-value>)", dark: "rgb(var(--color-dark) / <alpha-value>)", darker: "rgb(var(--color-darker) / <alpha-value>)", card: "rgb(var(--color-card) / <alpha-value>)" } } } }
+tailwind.config = { theme: { extend: { colors: { 
+    primary: "rgb(var(--color-primary) / <alpha-value>)", 
+    secondary: "rgb(var(--color-secondary) / <alpha-value>)", 
+    dark: "rgb(var(--color-dark) / <alpha-value>)", 
+    darker: "rgb(var(--color-darker) / <alpha-value>)", 
+    card: "rgb(var(--color-card) / <alpha-value>)",
+    white: "rgb(var(--color-white) / <alpha-value>)",
+    slate: {
+        50: "rgb(var(--color-slate-50) / <alpha-value>)",
+        100: "rgb(var(--color-slate-100) / <alpha-value>)",
+        200: "rgb(var(--color-slate-200) / <alpha-value>)",
+        300: "rgb(var(--color-slate-300) / <alpha-value>)",
+        400: "rgb(var(--color-slate-400) / <alpha-value>)",
+        500: "rgb(var(--color-slate-500) / <alpha-value>)",
+        600: "rgb(var(--color-slate-600) / <alpha-value>)",
+        700: "rgb(var(--color-slate-700) / <alpha-value>)",
+        800: "rgb(var(--color-slate-800) / <alpha-value>)",
+        900: "rgb(var(--color-slate-900) / <alpha-value>)"
+    }
+} } } }
 </script>
 <style>
  :root {
