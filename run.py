@@ -20,7 +20,9 @@ app.add_middleware(
 DB_FILE = "database.db"
 
 def init_db():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, check_same_thread=False, timeout=15)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
     c = conn.cursor()
 
     # Users jadvali (phone va subject ustunlari bilan)
@@ -98,24 +100,18 @@ def init_db():
 
         # O'quvchilar
         students = [
-            ('Ali Valiyev', 'Web Dasturlash', 'Alisher Usmonov', 'ali_stud', '123', 'student', 1450),
-            ('Zarina Umarova', 'Grafik Dizayn', 'Dilshod Rahimjonov', 'zari', '123', 'student', 850),
-            ('Jasur Karimov', 'Python Back-end', 'Shohrux Mamatov', 'jas', '123', 'student', 2100),
-            ('Madina Rustamova', 'Web Dasturlash', 'Alisher Usmonov', 'madina', '123', 'student', 400),
-            ('Sardor Bekmurodov', 'Grafik Dizayn', 'Dilshod Rahimjonov', 'sardor', '123', 'student', 4500),
-            ('Malika Sobirova', 'Web Dasturlash', 'Alisher Usmonov', 'malika', '123', 'student', 3800),
-            ('Rustam Qodirov', 'Python Back-end', 'Shohrux Mamatov', 'rus', '123', 'student', 150),
-            ('Asadbek Nurmamatov', 'Web Dasturlash', 'Alisher Usmonov', 'asad', '123', 'student', 950),
-            ('Murod (Test Oquvchi)', 'Web Dasturlash', 'Alisher Usmonov', 'mrd', '123', 'student', 500)
+            ('Sardorbek Madaminov', '11-Guruh', 'Alisher Usmonov', 'sardor1', '123'),
+            ('Malika Oripova', '11-Guruh', 'Alisher Usmonov', 'malika', '123'),
+            ('Jasur Tolipov', '12-Guruh', 'Dilshod Rahimjonov', 'jasur', '123')
         ]
         for s in students:
-            c.execute("INSERT INTO users (name, group_name, teacher_name, login, password, role, coins) VALUES (?, ?, ?, ?, ?, ?, ?)", s)
+            c.execute("INSERT INTO users (name, group_name, teacher_name, login, password, role, coins) VALUES (?, ?, ?, ?, ?, 'student', 0)", s)
 
         # Guruhlar
         groups = [
-            ('Web Dasturlash', 'Alisher Usmonov'),
-            ('Grafik Dizayn', 'Dilshod Rahimjonov'),
-            ('Python Back-end', 'Shohrux Mamatov')
+            ('11-Guruh', 'Alisher Usmonov'),
+            ('12-Guruh', 'Dilshod Rahimjonov'),
+            ('Backend-1', 'Shohrux Mamatov')
         ]
         for g in groups:
             c.execute("INSERT INTO groups (name, teacher_name) VALUES (?, ?)", g)
@@ -144,7 +140,9 @@ def dict_factory(cursor, row):
     return d
 
 def get_db():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, check_same_thread=False, timeout=15)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
     conn.row_factory = dict_factory
     return conn
 

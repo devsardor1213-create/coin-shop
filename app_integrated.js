@@ -528,7 +528,7 @@ function renderGroups() {
         <button onclick="event.stopPropagation(); deleteGroup(${g.id})" class="w-8 h-8 rounded bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition"><i class="fa-solid fa-trash"></i></button>` : '';
 
         container.innerHTML += `
-        <div onclick="document.getElementById('filter-group').value='${g.name}'; navigate('students'); renderStudents();" class="glass-card p-5 rounded-2xl hover:border-primary/30 transition flex flex-col justify-between cursor-pointer">
+        <div onclick="document.getElementById('filter-group').value='${g.name}'; navigate('students'); renderStudents();" class="glass-card p-5 rounded-2xl border border-slate-700/50 hover:border-primary/50 transition flex flex-col justify-between cursor-pointer shadow-lg">
             <div class="flex items-start justify-between mb-4">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-secondary/20 text-secondary flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></div>
