@@ -9,7 +9,7 @@ if start != -1:
     if end != -1:
         js_code = js_code[:end]
     
-    api_url = "const API_URL = 'http://localhost:8000/api';\n\n"
+    api_url = "const API_URL = '/api';\n\n"
     
     with open('app_integrated.js', 'w', encoding='utf-8') as f:
         f.write(api_url + js_code)

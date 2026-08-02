@@ -50,7 +50,7 @@ if start != -1:
 else:
     js_code = app_js
 
-api_url = "const API_URL = 'http://localhost:8000/api';\n\n"
+api_url = "const API_URL = '/api';\n\n"
 
 replacements = {
     'loadData': '''async function loadData() {

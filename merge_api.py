@@ -5,7 +5,7 @@ def main():
         app_js = f.read()
 
     # The API URL
-    api_const = "const API_URL = 'http://localhost:8000/api';\n\n"
+    api_const = "const API_URL = '/api';\n\n"
 
     # Define the replacement functions
     replacements = {
