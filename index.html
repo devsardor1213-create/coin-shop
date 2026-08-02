@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Coin Shop - Ta'lim Platformasi</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+ <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+ <!-- TOAST NOTIFICATION -->
+ <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+ <script>
+tailwind.config = { theme: { extend: { colors: { primary: "rgb(var(--color-primary) / <alpha-value>)", secondary: "rgb(var(--color-secondary) / <alpha-value>)", dark: "rgb(var(--color-dark) / <alpha-value>)", darker: "rgb(var(--color-darker) / <alpha-value>)", card: "rgb(var(--color-card) / <alpha-value>)" } } } }
+</script>
+<style>
+ :root {
+ --color-primary: 99, 102, 241; /* #6366f1 */
+ --color-secondary: 139, 92, 246; /* #8b5cf6 */
+ --color-dark: 15, 23, 42; /* #0f172a */
+ --color-darker: 2, 6, 23; /* #020617 */
+ --color-card: 30, 41, 59; /* #1e293b */
+ 
+ --color-slate-900: 15, 23, 42;
+ --color-slate-800: 30, 41, 59;
+ --color-slate-700: 51, 65, 85;
+ --color-slate-600: 71, 85, 105;
+ --color-slate-500: 100, 116, 139;
+ --color-slate-400: 148, 163, 184;
+ --color-slate-300: 203, 213, 225;
+ --color-slate-200: 226, 232, 240;
+ --color-slate-100: 241, 245, 249;
+ --color-slate-50: 248, 250, 252;
+ 
+ --color-white: 255, 255, 255;
+ 
+ --grad-primary: linear-gradient(to right, #4f46e5, #7c3aed);
+ --grad-text: linear-gradient(to right, #818cf8, #c084fc);
+ --glass-bg: rgba(30, 41, 59, 0.6);
+ --glass-card-bg: linear-gradient(145deg, rgba(30,41,59,0.8) 0%, rgba(15,23,42,0.9) 100%);
+ --glass-border: rgba(255, 255, 255, 0.05);
+ --glass-shadow: rgba(0, 0, 0, 0.1);
+ }
+
+ [data-theme="light"] {
+ --color-primary: 37, 99, 235; /* blue-600 */
+ --color-secondary: 16, 185, 129; /* emerald-500 */
+ --color-dark: 241, 245, 249; /* slate-100 */
+ --color-darker: 248, 250, 252; /* slate-50 */
+ --color-card: 255, 255, 255; /* white */
+ 
+ --color-slate-900: 248, 250, 252;
+ --color-slate-800: 255, 255, 255;
+ --color-slate-700: 226, 232, 240;
+ --color-slate-600: 203, 213, 225;
+ --color-slate-500: 100, 116, 139;
+ --color-slate-400: 71, 85, 105;
+ --color-slate-300: 51, 65, 85;
+ 
+ --color-white: 15, 23, 42; /* dark text */
+ 
+ --grad-primary: linear-gradient(to right, #3b82f6, #2563eb);
+ --grad-text: linear-gradient(to right, #2563eb, #4f46e5);
+ --glass-bg: rgba(255, 255, 255, 0.7);
+ --glass-card-bg: rgba(255, 255, 255, 0.95);
+ --glass-border: rgba(0, 0, 0, 0.08);
+ --glass-shadow: rgba(0, 0, 0, 0.05);
+ }
+
+ [data-theme="ocean"] {
+ --color-primary: 14, 165, 233; /* sky-500 */
+ --color-secondary: 6, 182, 212; /* cyan-500 */
+ --color-dark: 8, 47, 73; /* sky-900 */
+ --color-darker: 4, 25, 43; /* darker sky */
+ --color-card: 12, 74, 110; /* sky-800 */
+ 
+ --color-slate-900: 8, 47, 73;
+ --color-slate-800: 12, 74, 110;
+ --color-slate-700: 3, 105, 161;
+ --color-slate-600: 2, 132, 199;
+ --color-slate-500: 56, 189, 248;
+ --color-slate-400: 125, 211, 252;
+ --color-slate-300: 186, 230, 253;
+ 
+ --color-white: 240, 249, 255;
+ 
+ --grad-primary: linear-gradient(to right, #0ea5e9, #06b6d4);
+ --grad-text: linear-gradient(to right, #38bdf8, #22d3ee);
+ --glass-bg: rgba(12, 74, 110, 0.6);
+ --glass-card-bg: linear-gradient(145deg, rgba(12,74,110,0.8) 0%, rgba(8,47,73,0.9) 100%);
+ --glass-border: rgba(255, 255, 255, 0.05);
+ --glass-shadow: rgba(0, 0, 0, 0.15);
+ }
+
+ body { font-family: 'Inter', sans-serif; background-color: rgb(var(--color-darker)); color: rgb(var(--color-white)); }
+ select option { background-color: rgb(var(--color-slate-800)); color: rgb(var(--color-white)); }
+ input, select { border: 1px solid rgb(var(--color-slate-600)) !important; }
+ input:focus, select:focus { border-color: rgb(var(--color-primary)) !important; outline: none; }
+ .glass { background: var(--glass-bg); backdrop-filter: blur(10px); border: none; box-shadow: 0 4px 20px var(--glass-shadow); transform: translateZ(0); will-change: transform, backdrop-filter; }
+ .glass-card { background: var(--glass-card-bg); backdrop-filter: blur(10px); border: none; box-shadow: 0 8px 30px var(--glass-shadow); border-radius: 1.25rem; transform: translateZ(0); will-change: transform, backdrop-filter; }
+ .text-gradient { background: var(--grad-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+ .coin-gradient { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); }
+ .btn-primary { background: var(--grad-primary); transition: all 0.3s ease; }
+ .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5); }
+ .hide { display: none !important; }
+ .fade-in { animation: fadeIn 0.4s ease-in-out; }
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+ ::-webkit-scrollbar { width: 8px; }
+ ::-webkit-scrollbar-track { background: #0f172a; }
+ ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+ ::-webkit-scrollbar-thumb:hover { background: #475569; }
+ @media (max-width: 768px) {
+ #sidebar { transform: translateX(-100%); position: absolute; height: 100%; z-index: 40; }
+ #sidebar.open { transform: translateX(0); }
+ }
+ </style>
+</head>
+<body class="overflow-x-hidden">
+
+ <!-- LOGIN SCREEN -->
+ <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+ <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+ <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+ 
+ <div class="glass-card w-full max-w-md p-8 rounded-2xl relative z-10 fade-in text-center">
+ <div class="mb-8">
+ <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(251,191,36,0.5)]">
+ <i class="fa-solid fa-coins text-2xl text-white"></i>
+ </div>
+ <h1 class="text-3xl font-bold text-white mb-2">Coin <span class="text-gradient">Shop</span></h1>
+ <p class="text-slate-400">Tizimga kirish uchun login va parolingizni kiriting</p>
+ </div>
+ 
+ <form onsubmit="event.preventDefault(); submitLogin();" class="space-y-5">
+ <div>
+ <label class="block text-sm font-medium text-slate-400 mb-1 text-left">Login</label>
+ <div class="relative">
+ <i class="fa-solid fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-500"></i>
+ <input type="text" id="login-input" required class="w-full bg-slate-800/80 text-white rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder-slate-600" placeholder="Loginni kiriting">
+ </div>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-slate-400 mb-1 text-left">Parol</label>
+ <div class="relative">
+ <i class="fa-solid fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-500"></i>
+ <input type="password" id="password-input" required class="w-full bg-slate-800/80 text-white rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder-slate-600" placeholder="Parolni kiriting">
+ </div>
+ </div>
+ <button type="submit" class="w-full btn-primary font-bold py-3 px-6 rounded-xl text-white shadow-lg shadow-primary/30 mt-2 flex items-center justify-center gap-2">
+ Kirish <i class="fa-solid fa-arrow-right"></i>
+ </button>
+ </form>
+
+ </div>
+ </div>
+
+ <!-- APP LAYOUT -->
+ <div id="app-layout" class="hide min-h-screen flex bg-darker">
+ <!-- Sidebar -->
+ <aside id="sidebar" class="w-64 glass-card flex flex-col transition-all duration-300 relative z-20">
+ <div class="p-6 flex items-center justify-between gap-3">
+ <div class="flex items-center gap-3">
+ <div class="w-10 h-10 rounded-full coin-gradient flex items-center justify-center shadow-[0_0_10px_rgba(251,191,36,0.3)]"><i class="fa-solid fa-coins text-white"></i></div>
+ <h2 class="text-xl font-bold text-white">Coin<span class="text-gradient">Shop</span></h2>
+ </div>
+ <button onclick="toggleSidebar()" class="md:hidden text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
+ </div>
+ <div class="p-4 flex-1">
+ <p class="text-xs font-semibold text-slate-500 mb-4 uppercase tracking-wider">Menyu</p>
+ <nav class="space-y-2" id="sidebar-nav">
+ <!-- Nav items generated via JS depending on role -->
+ </nav>
+ </div>
+ <div class="p-4">
+ <div class="flex items-center gap-3 mb-4 px-2">
+ <img src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" class="w-10 h-10 rounded-full" id="user-avatar">
+ <div class="truncate">
+ <p class="text-sm font-medium text-white truncate" id="current-user-name">Foydalanuvchi</p>
+ <p class="text-xs text-slate-400 capitalize truncate" id="current-user-role">Rol</p>
+ </div>
+ </div>
+ <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 rounded-lg transition"><i class="fa-solid fa-right-from-bracket"></i><span>Chiqish</span></button>
+ </div>
+ </aside>
+
+ <!-- Main Content -->
+ <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+ <header class="h-16 glass flex items-center justify-between px-4 md:px-8 z-10">
+ <div class="flex items-center gap-4">
+ <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white"><i class="fa-solid fa-bars text-xl"></i></button>
+ <h2 id="page-title" class="text-lg font-semibold text-white capitalize">Dashboard</h2>
+ </div>
+ <div class="flex items-center gap-4">
+ <div class="flex items-center gap-2 text-white font-bold bg-slate-800 px-4 py-2 rounded-lg hide shadow-md" id="student-balance-header">
+ <i class="fa-solid fa-coins text-amber-400"></i> <span id="header-coins" class="text-lg text-amber-400">0</span>
+ </div>
+ <button onclick="cycleTheme()" id="theme-btn" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition relative cursor-pointer hover:bg-slate-700 shadow-md">
+ <i class="fa-solid fa-moon"></i>
+ </button>
+ <button onclick="if(currentRole === 'admin') navigate('orders')" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition relative cursor-pointer hover:bg-slate-700 shadow-md">
+ <i class="fa-solid fa-bell"></i><span id="notification-dot" class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full hide shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+ </button>
+ </div>
+ </header>
+
+ <div class="flex-1 overflow-y-auto p-4 md:p-8 relative z-0" id="main-content">
+ 
+ <!-- DASHBOARD VIEW -->
+ <div id="view-dashboard" class="view-section fade-in">
+ <div id="dashboard-content"></div>
+ </div>
+
+ <!-- ORDERS VIEW (Arizalar) -->
+ <div id="view-orders" class="view-section hide fade-in">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white">Xarid Arizalari <span class="text-sm font-normal text-slate-400 ml-2" id="orders-count"></span></h3>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="orders-container"></div>
+ </div>
+
+ <!-- GROUPS VIEW -->
+ <div id="view-groups" class="view-section hide fade-in">
+ <div class="glass-card rounded-2xl p-4 md:p-6">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white" id="groups-view-title">Guruhlar Ro'yxati</h3>
+ <button id="btn-add-group" onclick="openGroupModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2">
+ <i class="fa-solid fa-plus"></i> Yangi Guruh
+ </button>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="groups-container">
+ <!-- Populated dynamically -->
+ </div>
+ </div>
+ </div>
+
+ <!-- STUDENTS VIEW -->
+ <div id="view-students" class="view-section hide fade-in">
+ <div class="glass-card rounded-2xl p-4 md:p-6">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white" id="students-view-title">O'quvchilar Ro'yxati</h3>
+ <button id="btn-add-student" onclick="openStudentModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2 hide">
+ <i class="fa-solid fa-plus"></i> Yangi O'quvchi
+ </button>
+ </div>
+ 
+ <div class="flex flex-col md:flex-row gap-4 mb-6">
+ <div class="relative flex-1">
+ <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+ <input type="text" id="search-student" oninput="renderStudents()" placeholder="Ism bo'yicha qidiruv..." class="w-full bg-slate-800/50 text-white rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="flex gap-4 w-full md:w-auto">
+ <select id="filter-group" onchange="renderStudents()" class="w-full md:w-48 bg-slate-800/50 text-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ <!-- Dynamic -->
+ </select>
+ <select id="filter-teacher" onchange="renderStudents()" class="w-full md:w-48 bg-slate-800/50 text-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:border-primary hide">
+ <!-- Dynamic -->
+ </select>
+ </div>
+ </div>
+
+ <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6" id="students-container"></div>
+ <div id="col-login" class="hide"></div>
+ <div id="col-actions" class="hide"></div>
+ <div class="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4">
+ <p class="text-sm text-slate-400" id="students-info">Ko'rsatilmoqda...</p>
+ <div class="flex gap-1" id="students-pagination"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- TEACHERS VIEW -->
+ <div id="view-teachers" class="view-section hide fade-in">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white">Barcha O'qituvchilar</h3>
+ <button onclick="openTeacherModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2">
+ <i class="fa-solid fa-plus"></i> Yangi O'qituvchi
+ </button>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="teachers-container"></div>
+ </div>
+
+ <!-- SHOP VIEW -->
+ <div id="view-shop" class="view-section hide fade-in">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white">Magazin Mahsulotlari</h3>
+ <button id="btn-add-product" onclick="openProductModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2 hide">
+ <i class="fa-solid fa-plus"></i> Mahsulot Qo'shish
+ </button>
+ </div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" id="shop-items-container"></div>
+ </div>
+
+ </div>
+ </main>
+ </div>
+
+ <!-- MODALS -->
+
+ <!-- Group Modal -->
+ <div id="group-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="group-modal-title">Guruh Qo'shish</h3>
+ <div class="space-y-4">
+ <input type="hidden" id="group-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Guruh Nomi</label>
+ <input type="text" id="group-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Masalan: Web Dasturlash 24-guruh">
+ </div>
+ <div id="group-teacher-wrapper">
+ <label class="block text-sm text-slate-400 mb-1">Ustoz (Biriktirish)</label>
+ <select id="group-teacher" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></select>
+ </div>
+ <div class="flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('group-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveGroup()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Student Modal -->
+ <div id="student-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="student-modal-title">O'quvchi Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="student-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">F.I.SH (Ism Familiya)</label>
+ <input type="text" id="student-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Telefon Raqam</label>
+ <input type="text" id="student-phone" placeholder="+998" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div id="student-teacher-wrapper" class="hide">
+ <label class="block text-sm text-slate-400 mb-1">Ustoz (Tanlash)</label>
+ <select id="student-teacher" onchange="filterStudentGroupsByTeacher()" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></select>
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Guruh (Yo'nalish)</label>
+ <select id="student-group" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Login</label>
+ <input type="text" id="student-login" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Parol</label>
+ <input type="text" id="student-password" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('student-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveStudent()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Teacher Modal -->
+ <div id="teacher-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="teacher-modal-title">O'qituvchi Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="teacher-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">F.I.SH (Ism Familiya)</label>
+ <input type="text" id="teacher-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Telefon Raqam</label>
+ <input type="text" id="teacher-phone" placeholder="+998" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2">
+ <label class="block text-sm text-slate-400 mb-1">Mutaxassisligi (Sohasi)</label>
+ <input type="text" id="teacher-subject" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Login</label>
+ <input type="text" id="teacher-login" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Parol</label>
+ <input type="text" id="teacher-password" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('teacher-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveTeacher()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Product Modal -->
+ <div id="product-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="product-modal-title">Mahsulot Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="product-id">
+ <div class="col-span-1 md:col-span-2">
+ <label class="block text-sm text-slate-400 mb-1">Nomi</label>
+ <input type="text" id="product-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Narxi (Coin)</label>
+ <input type="number" id="product-price" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Rasm (URL, fa-icon yoki Fayl)</label>
+ <div class="flex gap-2">
+ <input type="text" id="product-img" placeholder="fa-gift yoki https://..." class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ <input type="file" id="product-img-file" accept="image/*" class="w-12 h-10 text-sm text-slate-400 file:mr-2 file:py-2 file:px-2 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-indigo-600 cursor-pointer overflow-hidden opacity-0 absolute" style="width:0;height:0;" onchange="handleProductImgUpload(event)">
+ <button type="button" onclick="document.getElementById('product-img-file').click()" class="bg-slate-700 text-white px-4 py-2 rounded-lg hover:bg-slate-600 transition whitespace-nowrap"><i class="fa-solid fa-upload"></i> Yuklash</button>
+ </div>
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('product-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveProduct()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Give Coins Modal -->
+ <div id="coin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+ <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-coins text-2xl text-white"></i></div>
+ <h3 class="text-xl font-bold text-white mb-1">Coin Berish</h3>
+ <p class="text-sm text-slate-400 mb-4" id="coin-student-name">O'quvchi</p>
+ <div class="space-y-4 text-left">
+ <input type="hidden" id="coin-student-id">
+ <div><label class="block text-sm text-slate-400 mb-1">Miqdor</label><input type="number" id="coin-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="50"></div>
+ <div class="flex gap-3 pt-2">
+ <button onclick="closeModal('coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="giveCoins()" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition">Berish</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Buy Modal -->
+ <div id="buy-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+ <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fa-solid fa-cart-shopping"></i></div>
+ <h3 class="text-xl font-bold text-white mb-2">Xarid qilish</h3>
+ <p class="text-sm text-slate-300 mb-4" id="buy-msg">Rostdan ham ushbu mahsulotni sotib olmoqchimisiz?</p>
+ <div class="flex gap-3">
+ <button onclick="closeModal('buy-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="confirmBuy()" class="flex-1 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition">Sotib olish</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Student Details Modal -->
+ <div id="student-details-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center relative overflow-hidden">
+ <button onclick="closeModal('student-details-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+ <div class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-primary/30 p-1">
+ <img id="sd-avatar" src="" class="w-full h-full rounded-full object-cover">
+ </div>
+ <h3 class="text-2xl font-bold text-white mb-1" id="sd-name">O'quvchi Nomi</h3>
+ <p class="text-primary font-medium mb-4" id="sd-group">Guruh nomi</p>
+ 
+ <div class="bg-slate-800/50 rounded-xl p-4 mb-4 text-left space-y-3">
+ <div class="flex items-center gap-3"><i class="fa-solid fa-phone w-5 text-center text-slate-400"></i><div><p class="text-xs text-slate-500">Telefon</p><p class="text-white text-sm font-medium" id="sd-phone">+998</p></div></div>
+ <div class="flex items-center gap-3"><i class="fa-solid fa-chalkboard-user w-5 text-center text-slate-400"></i><div><p class="text-xs text-slate-500">Ustoz</p><p class="text-white text-sm font-medium" id="sd-teacher">Ustoz nomi</p></div></div>
+ <div class="flex items-center gap-3"><i class="fa-solid fa-coins w-5 text-center text-amber-400"></i><div><p class="text-xs text-slate-500">Jami Coinlar</p><p class="text-amber-400 text-sm font-bold" id="sd-coins">0</p></div></div>
+ </div>
+ 
+ <button onclick="closeModal('student-details-modal')" class="w-full py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Yopish</button>
+ </div>
+ </button>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="teachers-container"></div>
+ </div>
+
+ <!-- SHOP VIEW -->
+ <div id="view-shop" class="view-section hide fade-in">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white">Magazin Mahsulotlari</h3>
+ <button id="btn-add-product" onclick="openProductModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2 hide">
+ <i class="fa-solid fa-plus"></i> Mahsulot Qo'shish
+ </button>
+ </div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" id="shop-items-container"></div>
+ </div>
+
+ </div>
+ </main>
+ </div>
+
+ <!-- MODALS -->
+
+ <!-- Group Modal -->
+ <div id="group-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="group-modal-title">Guruh Qo'shish</h3>
+ <div class="space-y-4">
+ <input type="hidden" id="group-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Guruh Nomi</label>
+ <input type="text" id="group-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Masalan: Web Dasturlash 24-guruh">
+ </div>
+ <div id="group-teacher-wrapper">
+ <label class="block text-sm text-slate-400 mb-1">Ustoz (Biriktirish)</label>
+ <select id="group-teacher" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></select>
+ </div>
+ <div class="flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('group-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveGroup()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Student Modal -->
+ <div id="student-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="student-modal-title">O'quvchi Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="student-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">F.I.SH (Ism Familiya)</label>
+ <input type="text" id="student-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Telefon Raqam</label>
+ <input type="text" id="student-phone" placeholder="+998" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div id="student-teacher-wrapper" class="hide">
+ <label class="block text-sm text-slate-400 mb-1">Ustoz (Tanlash)</label>
+ <select id="student-teacher" onchange="filterStudentGroupsByTeacher()" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary"></select>
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Guruh (Yo'nalish)</label>
+ <select id="student-group" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Login</label>
+ <input type="text" id="student-login" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Parol</label>
+ <input type="text" id="student-password" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('student-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveStudent()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Teacher Modal -->
+ <div id="teacher-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="teacher-modal-title">O'qituvchi Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="teacher-id">
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">F.I.SH (Ism Familiya)</label>
+ <input type="text" id="teacher-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Telefon Raqam</label>
+ <input type="text" id="teacher-phone" placeholder="+998" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2">
+ <label class="block text-sm text-slate-400 mb-1">Mutaxassisligi (Sohasi)</label>
+ <input type="text" id="teacher-subject" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Login</label>
+ <input type="text" id="teacher-login" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Parol</label>
+ <input type="text" id="teacher-password" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('teacher-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveTeacher()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Product Modal -->
+ <div id="product-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl fade-in">
+ <h3 class="text-xl font-bold text-white mb-6" id="product-modal-title">Mahsulot Qo'shish</h3>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <input type="hidden" id="product-id">
+ <div class="col-span-1 md:col-span-2">
+ <label class="block text-sm text-slate-400 mb-1">Nomi</label>
+ <input type="text" id="product-name" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Narxi (Coin)</label>
+ <input type="number" id="product-price" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ </div>
+ <div>
+ <label class="block text-sm text-slate-400 mb-1">Rasm (URL, fa-icon yoki Fayl)</label>
+ <div class="flex gap-2">
+ <input type="text" id="product-img" placeholder="fa-gift yoki https://..." class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary">
+ <input type="file" id="product-img-file" accept="image/*" class="w-12 h-10 text-sm text-slate-400 file:mr-2 file:py-2 file:px-2 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-indigo-600 cursor-pointer overflow-hidden opacity-0 absolute" style="width:0;height:0;" onchange="handleProductImgUpload(event)">
+ <button type="button" onclick="document.getElementById('product-img-file').click()" class="bg-slate-700 text-white px-4 py-2 rounded-lg hover:bg-slate-600 transition whitespace-nowrap"><i class="fa-solid fa-upload"></i> Yuklash</button>
+ </div>
+ </div>
+ <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
+ <button onclick="closeModal('product-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="saveProduct()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Give Coins Modal -->
+ <div id="coin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+ <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-coins text-2xl text-white"></i></div>
+ <h3 class="text-xl font-bold text-white mb-1">Coin Berish</h3>
+ <p class="text-sm text-slate-400 mb-4" id="coin-student-name">O'quvchi</p>
+ <div class="space-y-4 text-left">
+ <input type="hidden" id="coin-student-id">
+ <div><label class="block text-sm text-slate-400 mb-1">Miqdor</label><input type="number" id="coin-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="50"></div>
+ <div class="flex gap-3 pt-2">
+ <button onclick="closeModal('coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="giveCoins()" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition">Berish</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Buy Modal -->
+ <div id="buy-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+ <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fa-solid fa-cart-shopping"></i></div>
+ <h3 class="text-xl font-bold text-white mb-2">Xarid qilish</h3>
+ <p class="text-sm text-slate-300 mb-4" id="buy-msg">Rostdan ham ushbu mahsulotni sotib olmoqchimisiz?</p>
+ <div class="flex gap-3">
+ <button onclick="closeModal('buy-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+ <button onclick="confirmBuy()" class="flex-1 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition">Sotib olish</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Student Details Modal -->
+ <div id="student-details-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center relative overflow-hidden">
+ <button onclick="closeModal('student-details-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+ <div class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-primary/30 p-1">
+ <img id="sd-avatar" src="" class="w-full h-full rounded-full object-cover">
+ </div>
+ <h3 class="text-2xl font-bold text-white mb-1" id="sd-name">O'quvchi Nomi</h3>
+ <p class="text-primary font-medium mb-4" id="sd-group">Guruh nomi</p>
+ 
+ <div class="bg-slate-800/50 rounded-xl p-4 mb-4 text-left space-y-3">
+ <div class="flex items-center gap-3"><i class="fa-solid fa-phone w-5 text-center text-slate-400"></i><div><p class="text-xs text-slate-500">Telefon</p><p class="text-white text-sm font-medium" id="sd-phone">+998</p></div></div>
+ <div class="flex items-center gap-3"><i class="fa-solid fa-chalkboard-user w-5 text-center text-slate-400"></i><div><p class="text-xs text-slate-500">Ustoz</p><p class="text-white text-sm font-medium" id="sd-teacher">Ustoz nomi</p></div></div>
+ <div class="flex items-center gap-3"><i class="fa-solid fa-coins w-5 text-center text-amber-400"></i><div><p class="text-xs text-slate-500">Jami Coinlar</p><p class="text-amber-400 text-sm font-bold" id="sd-coins">0</p></div></div>
+ </div>
+ 
+ <button onclick="closeModal('student-details-modal')" class="w-full py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Yopish</button>
+ </div>
+ </div>
+
+ <!-- TOAST NOTIFICATION -->
+ <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+ <script src="app_integrated.js"></script>
+</body>
+</html>
