@@ -632,6 +632,10 @@ tailwind.config = { theme: { extend: { colors: {
  <button type="button" onclick="document.getElementById('product-img-file').click()" class="bg-slate-700 text-white px-4 py-2 rounded-lg hover:bg-slate-600 transition whitespace-nowrap"><i class="fa-solid fa-upload"></i> Yuklash</button>
  </div>
  </div>
+ <div class="col-span-1 md:col-span-2">
+ <label class="block text-sm text-slate-400 mb-1">Shart (Ixtiyoriy)</label>
+ <textarea id="product-condition" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary" rows="2" placeholder="Masalan: Davomat 100% bo'lishi kerak"></textarea>
+ </div>
  <div class="col-span-1 md:col-span-2 flex gap-3 pt-4 mt-2">
  <button onclick="closeModal('product-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
  <button onclick="saveProduct()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>

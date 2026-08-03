@@ -925,6 +925,7 @@ function renderShop() {
                 <div class="w-28 h-28 rounded-2xl ${color} flex items-center justify-center text-5xl mb-5 mx-auto shadow-inner cursor-pointer select-none transition-transform hover:scale-110 active:scale-95" ${imgClick} title="Katta ko'rish">${imgHtml}</div>
                 <h4 class="text-xl font-bold text-white text-center mb-1">${item.name}</h4>
                 <p class="text-amber-400 font-extrabold text-2xl text-center flex items-center justify-center gap-2 mb-4"><i class="fa-solid fa-coins text-amber-500"></i> ${item.price}</p>
+                ${item.condition ? `<p class="text-sm text-slate-400 text-center mb-4 bg-slate-800/50 p-2 rounded-lg border border-slate-700/50"><i class="fa-solid fa-circle-info text-blue-400 mr-1"></i> ${item.condition}</p>` : ''}
             </div>
             <div class="flex gap-2">${buttons}</div>
         </div>`;
@@ -983,9 +984,12 @@ function openProductModal(id = null) {
         document.getElementById('product-name').value = p.name;
         document.getElementById('product-price').value = p.price;
         document.getElementById('product-img').value = p.img;
+        if(document.getElementById('product-condition')) document.getElementById('product-condition').value = p.condition || '';
     } else {
         document.getElementById('product-modal-title').innerText = "Yangi Mahsulot Qo'shish";
-        ['product-id','product-name','product-price','product-img'].forEach(id => document.getElementById(id).value = '');
+        ['product-id','product-name','product-price','product-img','product-condition'].forEach(id => {
+            if(document.getElementById(id)) document.getElementById(id).value = '';
+        });
     }
 }
 
@@ -993,11 +997,13 @@ async function saveProduct() {
     const name = document.getElementById('product-name').value.trim();
     const price = parseInt(document.getElementById('product-price').value);
     const img = document.getElementById('product-img').value || 'fa-box';
+    const conditionElem = document.getElementById('product-condition');
+    const condition = conditionElem ? conditionElem.value.trim() : '';
     const id = document.getElementById('product-id').value;
     if (!name || isNaN(price) || price <= 0) { showNotification("Nomi va narxini to'g'ri kiriting!", "error"); return; }
 
     try {
-        const body = { name, price, img };
+        const body = { name, price, img, condition };
         let res;
         if (id) {
             res = await fetch(API_URL + '/products/' + id, {

@@ -66,9 +66,14 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             price INTEGER NOT NULL,
-            img TEXT NOT NULL
+            img TEXT NOT NULL,
+            condition TEXT DEFAULT ''
         )
     ''')
+    try:
+        c.execute("ALTER TABLE products ADD COLUMN condition TEXT DEFAULT ''")
+    except:
+        pass
 
     # Orders
     c.execute('''
@@ -171,6 +176,7 @@ class ProductData(BaseModel):
     name: str
     price: int
     img: str
+    condition: Optional[str] = ""
 
 class OrderData(BaseModel):
     student_id: int
@@ -326,7 +332,7 @@ def get_products():
 @app.post("/api/products")
 def create_product(data: ProductData):
     db = get_db()
-    cur = db.execute("INSERT INTO products (name, price, img) VALUES (?, ?, ?)", (data.name, data.price, data.img))
+    cur = db.execute("INSERT INTO products (name, price, img, condition) VALUES (?, ?, ?, ?)", (data.name, data.price, data.img, data.condition))
     db.commit()
     new_prod = db.execute("SELECT * FROM products WHERE id=?", (cur.lastrowid,)).fetchone()
     db.close()
@@ -335,7 +341,7 @@ def create_product(data: ProductData):
 @app.put("/api/products/{product_id}")
 def update_product(product_id: int, data: ProductData):
     db = get_db()
-    db.execute("UPDATE products SET name=?, price=?, img=? WHERE id=?", (data.name, data.price, data.img, product_id))
+    db.execute("UPDATE products SET name=?, price=?, img=?, condition=? WHERE id=?", (data.name, data.price, data.img, data.condition, product_id))
     db.commit()
     updated = db.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
     db.close()
