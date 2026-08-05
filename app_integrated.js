@@ -564,7 +564,10 @@ function openGroupModal(id = null) {
 
 async function saveGroup() {
     const name = document.getElementById('group-name').value.trim();
-    const teacher = document.getElementById('group-teacher').value;
+    let teacher = document.getElementById('group-teacher').value;
+    if (currentRole === 'teacher') {
+        teacher = currentUser.name;
+    }
     const id = document.getElementById('group-id').value;
     if (!name) { showNotification("Guruh nomini kiriting!", "error"); return; }
     try {
