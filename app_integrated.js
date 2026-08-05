@@ -110,6 +110,8 @@ async function submitLogin() {
 function loginAs(role, userObj) {
     currentRole = role;
     currentUser = userObj;
+    localStorage.setItem('currentRole', role);
+    localStorage.setItem('currentUser', JSON.stringify(userObj));
 
     document.getElementById('login-screen').classList.add('hide');
     document.getElementById('app-layout').classList.remove('hide');
@@ -130,6 +132,8 @@ function loginAs(role, userObj) {
 }
 
 function logout() {
+    localStorage.removeItem('currentRole');
+    localStorage.removeItem('currentUser');
     document.getElementById('app-layout').classList.add('hide');
     document.getElementById('login-screen').classList.remove('hide');
     currentRole = '';
@@ -1134,3 +1138,11 @@ function setTheme(themeName) {
 }
 
 setTheme(currentTheme);
+
+document.addEventListener('DOMContentLoaded', () => {
+    let savedRole = localStorage.getItem('currentRole');
+    let savedUser = localStorage.getItem('currentUser');
+    if (savedRole && savedUser) {
+        loginAs(savedRole, JSON.parse(savedUser));
+    }
+});
