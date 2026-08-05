@@ -541,7 +541,10 @@ function openGroupModal() {
 
 async function saveGroup() {
     const name = document.getElementById('group-name').value;
-    const teacher = document.getElementById('group-teacher').value;
+    let teacher = document.getElementById('group-teacher').value;
+    if (currentRole === 'teacher') {
+        teacher = currentUser.name;
+    }
     await fetch(API_URL + '/groups', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
