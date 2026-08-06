@@ -38,6 +38,7 @@ let groupsState = [];
 let students = [];
 let shopItems = [];
 let ordersState = [];
+let conditionsState = [];
 
 let currentRole = '';
 let currentUser = null;
@@ -49,19 +50,21 @@ let buyingProductId = null;
 
 async function loadData() {
     try {
-        let [uRes, gRes, pRes, oRes] = await Promise.all([
+        let [uRes, gRes, pRes, oRes, cRes] = await Promise.all([
             fetch(API_URL + '/users'),
             fetch(API_URL + '/groups'),
             fetch(API_URL + '/products'),
-            fetch(API_URL + '/orders')
+            fetch(API_URL + '/orders'),
+            fetch(API_URL + '/conditions')
         ]);
 
-        if (!uRes.ok || !gRes.ok || !pRes.ok || !oRes.ok) throw new Error('API error');
+        if (!uRes.ok || !gRes.ok || !pRes.ok || !oRes.ok || !cRes.ok) throw new Error('API error');
 
         let users = await uRes.json();
         groupsState = await gRes.json();
         shopItems = await pRes.json();
         ordersState = await oRes.json();
+        conditionsState = await cRes.json();
 
         students = users.filter(u => u.role === 'student');
         teachers = users.filter(u => u.role === 'teacher');
@@ -103,7 +106,8 @@ async function submitLogin() {
             showNotification("Login yoki parol noto'g'ri!", "error");
         }
     } catch (e) {
-        showNotification("Server bilan bog'lanib bo'lmadi! Backend ishga tushirilganmi?", "error");
+        showNotification("Crash: " + e.message, "error");
+        console.error(e);
     }
 }
 
@@ -152,11 +156,16 @@ function setupRoleUI() {
     nav.innerHTML = `<a href="#" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-chart-pie w-5"></i><span>Dashboard</span></a>`;
 
     document.getElementById('student-balance-header').classList.add('hide');
+    const tbh = document.getElementById('teacher-balance-header');
+    if (tbh) tbh.classList.add('hide');
     document.getElementById('btn-add-student').classList.add('hide');
     document.getElementById('filter-teacher').classList.add('hide');
     document.getElementById('btn-add-product').classList.add('hide');
     document.getElementById('col-login').classList.add('hide');
     document.getElementById('col-actions').classList.add('hide');
+
+    let btnAddCond = document.getElementById('btn-add-condition');
+    if (btnAddCond) btnAddCond.classList.add('hide');
 
     if (currentRole === 'admin') {
         nav.innerHTML += `
@@ -164,12 +173,15 @@ function setupRoleUI() {
         <a href="#" onclick="navigate('groups')" id="nav-groups" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-layer-group w-5"></i><span>Guruhlar</span></a>
         <a href="#" onclick="navigate('students')" id="nav-students" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-users w-5"></i><span>O'quvchilar</span></a>
         <a href="#" onclick="navigate('teachers')" id="nav-teachers" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-chalkboard-user w-5"></i><span>O'qituvchilar</span></a>
+        <a href="#" onclick="navigate('conditions')" id="nav-conditions" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-list-ul w-5"></i><span>Shartlar</span></a>
+        <a href="#" onclick="navigate('given-gifts')" id="nav-given-gifts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-gift w-5 text-purple-400"></i><span>Berilgan Sovg'alar</span></a>
         <a href="#" onclick="navigate('shop')" id="nav-shop" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-store w-5"></i><span>Coin Shop</span></a>`;
         document.getElementById('students-view-title').innerText = "Barcha O'quvchilar";
         document.getElementById('groups-view-title').innerText = "Barcha Guruhlar";
         document.getElementById('btn-add-student').classList.remove('hide');
         document.getElementById('filter-teacher').classList.remove('hide');
         document.getElementById('btn-add-product').classList.remove('hide');
+        if (btnAddCond) btnAddCond.classList.remove('hide');
         document.getElementById('col-login').classList.remove('hide');
         document.getElementById('col-actions').classList.remove('hide');
         document.getElementById('group-teacher-wrapper').classList.remove('hide');
@@ -182,9 +194,11 @@ function setupRoleUI() {
         document.getElementById('btn-add-student').classList.remove('hide');
         document.getElementById('col-actions').classList.remove('hide');
         document.getElementById('group-teacher-wrapper').classList.add('hide');
+        if (tbh) tbh.classList.remove('hide');
     } else if (currentRole === 'student') {
         nav.innerHTML += `
-        <a href="#" onclick="navigate('shop')" id="nav-shop" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-store w-5"></i><span>Coin Shop</span></a>`;
+        <a href="#" onclick="navigate('shop')" id="nav-shop" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-store w-5"></i><span>Coin Shop</span></a>
+        <a href="#" onclick="navigate('my-gifts')" id="nav-my-gifts" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"><i class="fa-solid fa-gift w-5 text-secondary"></i><span>Mening Sovg'alarim</span></a>`;
         document.getElementById('student-balance-header').classList.remove('hide');
     }
 
@@ -244,8 +258,15 @@ function navigate(view) {
     if (document.getElementById('nav-' + view))
         document.getElementById('nav-' + view).classList.add('bg-slate-800', 'text-white', 'border-r-4', 'border-primary');
 
-    const titles = { dashboard: 'Dashboard', orders: 'Arizalar', groups: 'Guruhlar', students: "O'quvchilar", teachers: "O'qituvchilar", shop: 'Coin Shop' };
+    const titles = { dashboard: 'Dashboard', orders: 'Arizalar', groups: 'Guruhlar', students: "O'quvchilar", teachers: "O'qituvchilar", conditions: "Coin Shartlari", shop: 'Coin Shop' };
     document.getElementById('page-title').innerText = titles[view] || view;
+
+    if (view === 'conditions') renderConditions();
+    if (view === 'students') renderStudents();
+    if (view === 'teachers') renderTeachers();
+    if (view === 'groups') renderGroups();
+    if (view === 'shop') renderShop();
+    if (view === 'orders') renderOrders();
 
     if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
 }
@@ -261,6 +282,13 @@ function renderAll() {
             currentUser = me;
             document.getElementById('header-coins').innerText = me.coins;
         }
+    } else if (currentRole === 'teacher') {
+        const me = teachers.find(t => t.id === currentUser.id);
+        if (me) {
+            currentUser = me;
+            const htc = document.getElementById('header-teacher-coins');
+            if (htc) htc.innerText = me.coins || 0;
+        }
     }
 
     updateNotification();
@@ -271,12 +299,16 @@ function renderAll() {
         renderGroups();
         renderStudents();
         renderTeachers();
+        renderConditions();
         renderShop();
+        renderGivenGifts();
+        renderMyGifts();
     } else if (currentRole === 'teacher') {
         renderGroups();
         renderStudents();
     } else if (currentRole === 'student') {
         renderShop();
+        renderMyGifts();
     }
 }
 
@@ -637,7 +669,7 @@ function renderStudents() {
     }
 
     paginated.forEach(s => {
-        let adminInfo = currentRole === 'admin' ? `<div class="mt-3 p-3 rounded-lg bg-black/20 border border-white/5 text-sm"><div class="flex justify-between mb-1"><span class="text-slate-400">Login:</span><span class="font-mono text-primary font-bold">${s.login}</span></div><div class="flex justify-between"><span class="text-slate-400">Parol:</span><span class="font-mono text-emerald-400 font-bold">${s.password}</span></div></div>` : '';
+        let adminInfo = (currentRole === 'admin' || currentRole === 'teacher') ? `<div class="mt-3 p-3 rounded-lg bg-black/20 border border-white/5 text-sm"><div class="flex justify-between mb-1"><span class="text-slate-400">Login:</span><span class="font-mono text-primary font-bold">${s.login}</span></div><div class="flex justify-between"><span class="text-slate-400">Parol:</span><span class="font-mono text-emerald-400 font-bold">${s.password}</span></div></div>` : '';
         let actions = '';
         if (currentRole === 'admin') {
             actions = `
@@ -809,7 +841,13 @@ function renderTeachers() {
             <div class="absolute top-0 right-0 w-32 h-32 ${bgColors[cIdx]} opacity-10 rounded-bl-full -z-10"></div>
             <div class="flex gap-4 items-center mb-4">
                 <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}&background=random" class="w-14 h-14 rounded-2xl object-cover shadow-lg border-2 border-slate-700/50">
-                <div><h4 class="text-lg font-bold text-white">${t.name}</h4><p class="${colors[cIdx].split(' ')[1]} text-sm font-medium"><i class="fa-solid fa-graduation-cap mr-1"></i>${t.subject || 'Soha kiritilmagan'}</p></div>
+                <div class="flex-1">
+                    <div class="flex justify-between items-start">
+                        <h4 class="text-lg font-bold text-white">${t.name}</h4>
+                        <div class="flex items-center gap-1.5 text-amber-400 font-extrabold text-xs bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-500/20"><i class="fa-solid fa-coins"></i> ${t.coins || 0} Coin</div>
+                    </div>
+                    <p class="${colors[cIdx].split(' ')[1]} text-sm font-medium"><i class="fa-solid fa-graduation-cap mr-1"></i>${t.subject || 'Soha kiritilmagan'}</p>
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-800/50 rounded-xl p-3">
                 <div><p class="text-xs text-slate-500 mb-1">Telefon</p><p class="text-white text-sm">${t.phone || 'Kiritilmagan'}</p></div>
@@ -821,8 +859,9 @@ function renderTeachers() {
                 <div><p class="text-xs text-slate-500">Parol</p><p class="font-mono text-emerald-400 text-sm">${t.password}</p></div>
             </div>
             <div class="flex gap-2">
-                <button onclick="openTeacherModal(${t.id})" class="flex-1 py-2 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white transition text-sm font-bold"><i class="fa-solid fa-pen mr-1"></i> Tahrirlash</button>
-                <button onclick="deleteTeacher(${t.id})" class="px-4 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition text-sm"><i class="fa-solid fa-trash"></i></button>
+                <button onclick="openTeacherCoinModal(${t.id})" class="px-3 py-2 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500 hover:text-white transition text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-coins"></i> Coin Ajratish</button>
+                <button onclick="openTeacherModal(${t.id})" class="flex-1 py-2 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white transition text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i> Tahrirlash</button>
+                <button onclick="deleteTeacher(${t.id})" class="px-3 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition text-xs"><i class="fa-solid fa-trash"></i></button>
             </div>
         </div>`;
     });
@@ -1050,15 +1089,199 @@ function handleProductImgUpload(event) {
     }
 }
 
-// ─── Coin Modal ───────────────────────────────────────────────────────────────
+// ─── Conditions ───────────────────────────────────────────────────────────────
 
-function openCoinModal(id) {
+async function renderConditions() {
+    const grid = document.getElementById('conditions-grid');
+    if (!grid) return;
+
+    if (currentRole !== 'admin') {
+        grid.innerHTML = '';
+        return;
+    }
+
+    if (!conditionsState || conditionsState.length === 0) {
+        try {
+            let res = await fetch(API_URL + '/conditions');
+            if (res.ok) conditionsState = await res.json();
+        } catch(e) {}
+    }
+
+    grid.innerHTML = '';
+
+    if (!conditionsState || conditionsState.length === 0) {
+        grid.innerHTML = '<div class="col-span-full p-4 text-center text-slate-500">Hozircha shartlar yo\'q</div>';
+        return;
+    }
+
+    conditionsState.forEach(c => {
+        grid.innerHTML += `
+        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700/50 hover:border-primary/50 transition relative overflow-hidden group shadow-lg">
+            <div class="absolute top-0 left-0 w-1 h-full bg-primary/80"></div>
+            <div class="flex justify-between items-start mb-3">
+                <h4 class="text-white font-semibold text-lg line-clamp-2 pr-4 leading-tight">${c.title}</h4>
+                <div class="flex gap-2">
+                    <button onclick="openConditionModal(${c.id})" class="text-slate-400 hover:text-blue-400 transition bg-slate-900/50 p-2 rounded-lg" title="Tahrirlash"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteCondition(${c.id})" class="text-slate-400 hover:text-red-400 transition bg-slate-900/50 p-2 rounded-lg" title="O'chirish"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center gap-2 bg-slate-900/50 w-fit px-3 py-1.5 rounded-lg border border-amber-500/20">
+                <i class="fa-solid fa-coins text-amber-400"></i>
+                <span class="text-amber-400 font-bold text-lg">+${c.amount}</span>
+            </div>
+        </div>`;
+    });
+}
+
+function openConditionModal(id = null) {
+    document.getElementById('condition-modal').classList.remove('hide');
+    if (id) {
+        const c = conditionsState.find(x => x.id === id);
+        document.getElementById('condition-modal-title').innerText = "Shartni Tahrirlash";
+        document.getElementById('condition-id').value = c.id;
+        document.getElementById('condition-title').value = c.title;
+        document.getElementById('condition-amount').value = c.amount;
+    } else {
+        document.getElementById('condition-modal-title').innerText = "Yangi Shart Qo'shish";
+        document.getElementById('condition-id').value = '';
+        document.getElementById('condition-title').value = '';
+        document.getElementById('condition-amount').value = 50;
+    }
+}
+
+async function saveCondition() {
+    const title = document.getElementById('condition-title').value.trim();
+    const amount = parseInt(document.getElementById('condition-amount').value);
+    const id = document.getElementById('condition-id').value;
+
+    if (!title || isNaN(amount) || amount <= 0) {
+        showNotification("Shart nomi va miqdorini to'g'ri kiriting!", "error");
+        return;
+    }
+
+    try {
+        let res;
+        if (id) {
+            res = await fetch(API_URL + '/conditions/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, amount })
+            });
+        } else {
+            res = await fetch(API_URL + '/conditions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, amount })
+            });
+        }
+        if (res.ok) {
+            showNotification(id ? "Shart yangilandi!" : "Yangi shart qo'shildi!", "success");
+            closeModal('condition-modal');
+            loadData();
+        } else showNotification("Xatolik!", "error");
+    } catch (e) { showNotification("Server xatosi!", "error"); }
+}
+
+async function deleteCondition(id) {
+    if (confirm("Rostdan ham ushbu shartni o'chirmoqchimisiz?")) {
+        try {
+            await fetch(API_URL + '/conditions/' + id, { method: 'DELETE' });
+            showNotification("Shart o'chirildi!", "success");
+            loadData();
+        } catch (e) { showNotification("Xatolik!", "error"); }
+    }
+}
+
+// ─── Teacher Coin Allocation (Admin side) ────────────────────────────────────
+
+function openTeacherCoinModal(teacherId) {
+    const t = teachers.find(x => x.id === teacherId);
+    if (!t) return;
+    document.getElementById('tc-teacher-id').value = t.id;
+    document.getElementById('tc-teacher-name').innerText = t.name + " (" + (t.coins || 0) + " Coin)";
+    document.getElementById('tc-amount').value = 500;
+    document.getElementById('teacher-coin-modal').classList.remove('hide');
+}
+
+async function giveTeacherCoins() {
+    const tId = parseInt(document.getElementById('tc-teacher-id').value);
+    const amount = parseInt(document.getElementById('tc-amount').value);
+    if (!amount || amount <= 0) { showNotification("Miqdorni to'g'ri kiriting!", "error"); return; }
+
+    try {
+        let res = await fetch(API_URL + '/users/' + tId + '/give-coin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount })
+        });
+        if (res.ok) {
+            showNotification(`Ustozga +${amount} Coin ajratildi!`, "success");
+            closeModal('teacher-coin-modal');
+            loadData();
+        } else showNotification("Xatolik yuz berdi!", "error");
+    } catch (e) { showNotification("Server xatosi!", "error"); }
+}
+
+// ─── Coin Modal (Teacher/Admin to Student) ───────────────────────────────────
+
+async function openCoinModal(id) {
     const s = students.find(x => x.id === id);
     if (!s) return;
     document.getElementById('coin-student-id').value = s.id;
     document.getElementById('coin-student-name').innerText = s.name;
-    document.getElementById('coin-amount').value = '';
+
+    try {
+        let res = await fetch(API_URL + '/conditions');
+        if (res.ok) {
+            conditionsState = await res.json();
+        }
+    } catch(e) {
+        console.error("Shartlarni yuklash xatosi:", e);
+    }
+
+    const sel = document.getElementById('coin-condition-select');
+    if (sel) {
+        sel.innerHTML = '<option value="">-- Shartni tanlang --</option>';
+        conditionsState.forEach(c => {
+            sel.innerHTML += `<option value="${c.amount}" data-title="${c.title}">${c.title} (+${c.amount} coin)</option>`;
+        });
+        sel.innerHTML += `<option value="other" data-title="Boshqa">Boshqa (Qo'lda kiritish)</option>`;
+        
+        if (conditionsState.length > 0) {
+            sel.selectedIndex = 1;
+            onConditionChange();
+        } else {
+            sel.value = "other";
+            onConditionChange();
+        }
+    }
+
+    const balText = document.getElementById('coin-teacher-balance-text');
+    if (balText) {
+        if (currentRole === 'teacher') {
+            balText.innerText = `Mavjud balansingiz: ${currentUser.coins || 0} coin`;
+            balText.classList.remove('hide');
+        } else {
+            balText.classList.add('hide');
+        }
+    }
+
     document.getElementById('coin-modal').classList.remove('hide');
+}
+
+function onConditionChange() {
+    const sel = document.getElementById('coin-condition-select');
+    const amountInput = document.getElementById('coin-amount');
+    if (!sel || !sel.value) return;
+    
+    if (sel.value === 'other') {
+        amountInput.disabled = false;
+        amountInput.value = '';
+        amountInput.focus();
+    } else {
+        amountInput.disabled = true;
+        amountInput.value = sel.value;
+    }
 }
 
 async function giveCoins() {
@@ -1066,17 +1289,39 @@ async function giveCoins() {
     const sId = parseInt(document.getElementById('coin-student-id').value);
     if (!amount || amount <= 0) { showNotification("Miqdorni to'g'ri kiriting!", "error"); return; }
 
+    const sel = document.getElementById('coin-condition-select');
+    const selectedOpt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    const condTitle = selectedOpt ? (selectedOpt.getAttribute('data-title') || '') : '';
+
+    const body = { amount };
+    if (currentRole === 'teacher') {
+        if (currentUser.coins < amount) {
+            showNotification("Balansingizda yetarli coin mavjud emas!", "error");
+            return;
+        }
+        body.teacher_id = currentUser.id;
+    }
+    if (condTitle) body.condition_title = condTitle;
+
     try {
         let res = await fetch(API_URL + '/users/' + sId + '/give-coin', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount })
+            body: JSON.stringify(body)
         });
         if (res.ok) {
-            showNotification(`+${amount} Coin berildi!`, "success");
+            let data = await res.json();
+            showNotification(`+${amount} Coin berildi!${condTitle ? ' (' + condTitle + ')' : ''}`, "success");
+            if (currentRole === 'teacher' && data.teacher_coins !== undefined && data.teacher_coins !== null) {
+                currentUser.coins = data.teacher_coins;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
             closeModal('coin-modal');
             loadData();
-        } else showNotification("Xatolik yuz berdi!", "error");
+        } else {
+            let err = await res.json();
+            showNotification(err.detail || "Xatolik yuz berdi!", "error");
+        }
     } catch (e) { showNotification("Server xatosi!", "error"); }
 }
 
@@ -1145,4 +1390,146 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedRole && savedUser) {
         loginAs(savedRole, JSON.parse(savedUser));
     }
-});
+            let uName = u ? u.name : "Noma'lum o'quvchi";
+            let uAvatar = u ? (u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=8b5cf6&color=fff`) : 'logo.jpg';
+            let dateStr = new Date(o.created_at + 'Z').toLocaleString('ru-RU');
+
+            listContainer.innerHTML += `
+            <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-xl border border-slate-700/50 hover:bg-slate-700 transition">
+                <img src="${uAvatar}" class="w-12 h-12 rounded-full object-cover ring-2 ring-slate-600">
+                <div class="flex-1 min-w-0">
+                    <p class="text-white font-medium text-base truncate">${uName}</p>
+                    <p class="text-xs text-slate-400 mt-1"><i class="fa-regular fa-calendar-check mr-1"></i>${dateStr}</p>
+                </div>
+            </div>`;
+        });
+
+// в”Ђв”Ђв”Ђ Given / Received Gifts в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+
+function renderGivenGifts() {
+    const grid = document.getElementById('given-gifts-grid');
+    if (!grid) return;
+    if (currentRole !== 'admin') return;
+
+    let approvedOrders = ordersState.filter(o => o.status === 'approved');
+    
+    // Group by product
+    let productMap = {};
+    approvedOrders.forEach(o => {
+        if (!productMap[o.product_id]) {
+            productMap[o.product_id] = { product_id: o.product_id, count: 0 };
+        }
+        productMap[o.product_id].count++;
+    });
+
+    grid.innerHTML = '';
+    let hasGifts = false;
+
+    Object.values(productMap).forEach(item => {
+        let p = shopItems.find(x => x.id === item.product_id);
+        if (!p) return;
+        hasGifts = true;
+
+        let imgVal = p.img || 'fa-box';
+        let isUrl = imgVal.includes('http') || imgVal.includes('/') || imgVal.startsWith('data:');
+        let imgHtml = isUrl 
+            ? `<img src="${imgVal}" alt="${p.name}" class="w-full h-full object-contain drop-shadow-md group-hover:scale-110 transition duration-500">`
+            : `<div class="w-full h-full flex items-center justify-center"><i class="fa-solid ${imgVal} text-5xl text-white/50 group-hover:scale-110 transition duration-500"></i></div>`;
+
+        grid.innerHTML += `
+        <div class="glass-card rounded-2xl overflow-hidden cursor-pointer hover:scale-105 transition duration-300 relative group shadow-lg border border-slate-700" onclick="showGiftReceivers(${p.id})">
+            <div class="h-40 overflow-hidden relative bg-slate-800 p-4">
+                ${imgHtml}
+            </div>
+            <div class="p-5 border-t border-slate-700/50 bg-slate-800/80">
+                <h4 class="text-white font-bold text-lg line-clamp-2 leading-tight">${p.name}</h4>
+                <div class="mt-4 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Jami berilgan:</span>
+                    <span class="px-3 py-1 bg-secondary/20 text-secondary font-bold rounded-lg text-sm">${item.count} ta</span>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    if (!hasGifts) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 text-lg">Hali hech qanday sovg'a berilmagan.</div>`;
+    }
+}
+
+async function showGiftReceivers(productId) {
+    let p = shopItems.find(x => x.id === productId);
+    if (!p) return;
+
+    document.getElementById('gift-receivers-title').innerText = p.name + ' olganlar';
+    let listContainer = document.getElementById('gift-receivers-list');
+    listContainer.innerHTML = '';
+
+    // If users array is empty (not fetched yet), we might need to fetch it. But loadData() already fetches users if admin.
+    let res = await fetch(API_URL + '/users');
+    let allUsers = [];
+    if (res.ok) allUsers = await res.json();
+
+    let approvedOrders = ordersState.filter(o => o.status === 'approved' && o.product_id === productId);
+    
+    if (approvedOrders.length === 0) {
+        listContainer.innerHTML = `<div class="text-slate-500 text-center py-4">Hali hech kim olmagan.</div>`;
+    } else {
+        approvedOrders.forEach(o => {
+            let u = allUsers.find(user => user.id === o.student_id);
+            let uName = u ? u.name : "Noma'lum o'quvchi";
+            let uAvatar = u ? (u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=8b5cf6&color=fff`) : 'logo.jpg';
+            let dateStr = new Date(o.created_at + 'Z').toLocaleString('ru-RU');
+
+            listContainer.innerHTML += `
+            <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-xl border border-slate-700/50 hover:bg-slate-700 transition">
+                <img src="${uAvatar}" class="w-12 h-12 rounded-full object-cover ring-2 ring-slate-600">
+                <div class="flex-1 min-w-0">
+                    <p class="text-white font-medium text-base truncate">${uName}</p>
+                    <p class="text-xs text-slate-400 mt-1"><i class="fa-regular fa-calendar-check mr-1"></i>${dateStr}</p>
+                </div>
+            </div>`;
+        });
+    }
+
+    document.getElementById('gift-receivers-modal').classList.remove('hide');
+}
+
+function renderMyGifts() {
+    const grid = document.getElementById('my-gifts-grid');
+    if (!grid) return;
+    if (currentRole !== 'student') return;
+
+    let myApprovedOrders = ordersState.filter(o => o.student_id === currentUser.id && o.status === 'approved');
+    grid.innerHTML = '';
+
+    if (myApprovedOrders.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 text-lg">Sizda hozircha olingan sovg'alar yo'q.</div>`;
+        return;
+    }
+
+    myApprovedOrders.forEach(o => {
+        let p = shopItems.find(x => x.id === o.product_id);
+        if (!p) return;
+        let dateStr = new Date(o.created_at + 'Z').toLocaleString('ru-RU');
+
+        let imgVal = p.img || 'fa-box';
+        let isUrl = imgVal.includes('http') || imgVal.includes('/') || imgVal.startsWith('data:');
+        let imgHtml = isUrl 
+            ? `<img src="${imgVal}" alt="${p.name}" class="max-h-full object-contain drop-shadow-lg hover:scale-110 transition duration-500">`
+            : `<i class="fa-solid ${imgVal} text-5xl text-white/50 hover:scale-110 transition duration-500"></i>`;
+
+        grid.innerHTML += `
+        <div class="glass-card rounded-2xl overflow-hidden shadow-lg border border-slate-700/50 flex flex-col hover:border-green-500/50 transition duration-300">
+            <div class="h-40 overflow-hidden relative bg-slate-800 flex items-center justify-center p-4">
+                ${imgHtml}
+            </div>
+            <div class="p-5 flex-1 flex flex-col bg-slate-800/80">
+                <h4 class="text-white font-bold text-lg mb-4 leading-tight">${p.name}</h4>
+                <div class="mt-auto pt-4 border-t border-slate-700/50 flex justify-between items-center">
+                    <span class="text-xs text-slate-400 font-medium"><i class="fa-regular fa-clock mr-1"></i>${dateStr.split(',')[0]}</span>
+                    <span class="px-3 py-1 bg-green-500/20 text-green-400 text-xs font-bold rounded-lg uppercase tracking-wide">Olingan</span>
+                </div>
+            </div>
+        </div>`;
+    });
+}

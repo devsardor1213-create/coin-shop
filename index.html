@@ -181,7 +181,7 @@ tailwind.config = { theme: { extend: { colors: {
  <!-- APP LAYOUT -->
  <div id="app-layout" class="hide min-h-screen flex bg-darker">
  <!-- Sidebar -->
- <aside id="sidebar" class="w-64 glass-card flex flex-col transition-all duration-300 relative z-20">
+ <aside id="sidebar" class="w-64 glass border-r border-slate-700/50 flex flex-col transition-all duration-300 relative z-20">
  <div class="p-6 flex items-center justify-between gap-3">
  <div class="flex items-center gap-3">
  <img src="logo.jpg" alt="Company Logo" class="w-10 h-10 object-contain drop-shadow-md rounded-lg">
@@ -189,13 +189,10 @@ tailwind.config = { theme: { extend: { colors: {
  </div>
  <button onclick="toggleSidebar()" class="md:hidden text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
  </div>
- <div class="p-4 flex-1">
- <p class="text-xs font-semibold text-slate-500 mb-4 uppercase tracking-wider">Menyu</p>
- <nav class="space-y-2" id="sidebar-nav">
+ <nav id="sidebar-nav" class="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
  <!-- Nav items generated via JS depending on role -->
  </nav>
- </div>
- <div class="p-4">
+ <div class="p-4 border-t border-slate-700/50">
  <div class="flex items-center gap-3 mb-4 px-2">
  <img src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" class="w-10 h-10 rounded-full" id="user-avatar">
  <div class="truncate">
@@ -203,7 +200,7 @@ tailwind.config = { theme: { extend: { colors: {
  <p class="text-xs text-slate-400 capitalize truncate" id="current-user-role">Rol</p>
  </div>
  </div>
- <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 rounded-lg transition"><i class="fa-solid fa-right-from-bracket"></i><span>Chiqish</span></button>
+ <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 rounded-lg transition mt-4"><i class="fa-solid fa-right-from-bracket"></i><span>Chiqish</span></button>
  </div>
  </aside>
 
@@ -215,9 +212,12 @@ tailwind.config = { theme: { extend: { colors: {
  <h2 id="page-title" class="text-lg font-semibold text-white capitalize">Dashboard</h2>
  </div>
  <div class="flex items-center gap-4">
- <div class="flex items-center gap-2 text-white font-bold bg-slate-800 px-4 py-2 rounded-lg hide shadow-md" id="student-balance-header">
- <i class="fa-solid fa-coins text-amber-400"></i> <span id="header-coins" class="text-lg text-amber-400">0</span>
- </div>
+  <div class="flex items-center gap-2 text-white font-bold bg-slate-800 px-4 py-2 rounded-lg hide shadow-md" id="student-balance-header">
+  <i class="fa-solid fa-coins text-amber-400"></i> <span id="header-coins" class="text-lg text-amber-400">0</span>
+  </div>
+  <div class="flex items-center gap-2 text-white font-bold bg-slate-800 px-4 py-2 rounded-lg hide shadow-md" id="teacher-balance-header">
+  <i class="fa-solid fa-coins text-amber-400"></i> Ajratilgan Coin: <span id="header-teacher-coins" class="text-lg text-amber-400">0</span>
+  </div>
  <button onclick="cycleTheme()" id="theme-btn" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition relative cursor-pointer hover:bg-slate-700 shadow-md">
  <i class="fa-solid fa-moon"></i>
  </button>
@@ -229,6 +229,38 @@ tailwind.config = { theme: { extend: { colors: {
 
  <div class="flex-1 overflow-y-auto p-4 md:p-8 relative z-0" id="main-content">
  
+ <!-- CONDITIONS VIEW -->
+ <div id="view-conditions" class="view-section hide fade-in">
+ <div class="glass-card rounded-2xl p-4 md:p-6">
+ <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+ <h3 class="text-xl font-bold text-white">Shartlar Sozlamasi</h3>
+ <button id="btn-add-condition" onclick="openConditionModal()" class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg text-white font-medium flex items-center justify-center gap-2">
+ <i class="fa-solid fa-plus"></i> Yangi Shart
+ </button>
+ </div>
+ <div id="conditions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ </div>
+ </div>
+ </div>
+
+ <!-- GIVEN GIFTS VIEW (Admin) -->
+ <div id="view-given-gifts" class="view-section hide fade-in">
+ <div class="glass-card rounded-2xl p-4 md:p-6">
+ <h3 class="text-xl font-bold text-white mb-6">Berilgan Sovg'alar</h3>
+ <div id="given-gifts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+ </div>
+ </div>
+ </div>
+
+ <!-- MY GIFTS VIEW (Student) -->
+ <div id="view-my-gifts" class="view-section hide fade-in">
+ <div class="glass-card rounded-2xl p-4 md:p-6">
+ <h3 class="text-xl font-bold text-white mb-6">Mening Sovg'alarim</h3>
+ <div id="my-gifts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+ </div>
+ </div>
+ </div>
+
  <!-- DASHBOARD VIEW -->
  <div id="view-dashboard" class="view-section fade-in">
  <div id="dashboard-content"></div>
@@ -453,6 +485,10 @@ tailwind.config = { theme: { extend: { colors: {
  <p class="text-sm text-slate-400 mb-4" id="coin-student-name">O'quvchi</p>
  <div class="space-y-4 text-left">
  <input type="hidden" id="coin-student-id">
+ <div>
+    <label class="block text-sm text-slate-400 mb-1">Shartni Tanlang</label>
+    <select id="coin-condition-select" onchange="onConditionChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary text-sm mb-4"></select>
+ </div>
  <div><label class="block text-sm text-slate-400 mb-1">Miqdor</label><input type="number" id="coin-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="50"></div>
  <div class="flex gap-3 pt-2">
  <button onclick="closeModal('coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
@@ -493,7 +529,7 @@ tailwind.config = { theme: { extend: { colors: {
  
  <button onclick="closeModal('student-details-modal')" class="w-full py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Yopish</button>
  </div>
- </button>
+</button>
  </div>
  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="teachers-container"></div>
  </div>
@@ -508,6 +544,8 @@ tailwind.config = { theme: { extend: { colors: {
  </div>
  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" id="shop-items-container"></div>
  </div>
+
+ 
 
  </div>
  </main>
@@ -644,22 +682,71 @@ tailwind.config = { theme: { extend: { colors: {
  </div>
  </div>
 
- <!-- Give Coins Modal -->
- <div id="coin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
- <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
- <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-coins text-2xl text-white"></i></div>
- <h3 class="text-xl font-bold text-white mb-1">Coin Berish</h3>
- <p class="text-sm text-slate-400 mb-4" id="coin-student-name">O'quvchi</p>
- <div class="space-y-4 text-left">
- <input type="hidden" id="coin-student-id">
- <div><label class="block text-sm text-slate-400 mb-1">Miqdor</label><input type="number" id="coin-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="50"></div>
- <div class="flex gap-3 pt-2">
- <button onclick="closeModal('coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
- <button onclick="giveCoins()" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition">Berish</button>
- </div>
- </div>
- </div>
- </div>
+  <!-- Give Coins Modal -->
+  <div id="coin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl fade-in text-center">
+  <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-coins text-2xl text-white"></i></div>
+  <h3 class="text-xl font-bold text-white mb-1">Coin Berish</h3>
+  <p class="text-sm text-slate-400 mb-2" id="coin-student-name">O'quvchi</p>
+  <p class="text-xs text-amber-400 font-semibold mb-4 bg-amber-500/10 border border-amber-500/20 py-1.5 px-3 rounded-lg inline-block hide" id="coin-teacher-balance-text">Mavjud balansingiz: 0 coin</p>
+  <div class="space-y-4 text-left">
+  <input type="hidden" id="coin-student-id">
+  <div>
+  <label class="block text-sm text-slate-400 mb-1">Shartni tanlang</label>
+  <select id="coin-condition-select" onchange="onConditionChange()" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-primary border border-slate-700">
+  <!-- Populated dynamically -->
+  </select>
+  </div>
+  <div>
+  <label class="block text-sm text-slate-400 mb-1">Coin Miqdori</label>
+  <input type="number" id="coin-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="50" disabled>
+  </div>
+  <div class="flex gap-3 pt-2">
+  <button onclick="closeModal('coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+  <button onclick="giveCoins()" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition">Berish</button>
+  </div>
+  </div>
+  </div>
+  </div>
+
+  <!-- Condition Modal (Admin Shart qo'shish / tahrirlash) -->
+  <div id="condition-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl fade-in">
+  <h3 class="text-xl font-bold text-white mb-6" id="condition-modal-title">Shart Qo'shish</h3>
+  <div class="space-y-4">
+  <input type="hidden" id="condition-id">
+  <div>
+  <label class="block text-sm text-slate-400 mb-1">Shart Nomi</label>
+  <input type="text" id="condition-title" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary" placeholder="Masalan: Uy vazifasi a'lo topshirildi">
+  </div>
+  <div>
+  <label class="block text-sm text-slate-400 mb-1">Miqdori (Coin)</label>
+  <input type="number" id="condition-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary" value="50">
+  </div>
+  <div class="flex gap-3 pt-4 mt-2">
+  <button onclick="closeModal('condition-modal')" class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+  <button onclick="saveCondition()" class="flex-1 px-4 py-3 rounded-lg btn-primary text-white font-medium">Saqlash</button>
+  </div>
+  </div>
+  </div>
+  </div>
+
+  <!-- Teacher Coin Allocation Modal (Admin Ustozga Coin ajratish) -->
+  <div id="teacher-coin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl fade-in text-center">
+  <div class="w-16 h-16 rounded-full coin-gradient flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-coins text-2xl text-white"></i></div>
+  <h3 class="text-xl font-bold text-white mb-1">Ustozga Coin Ajratish</h3>
+  <p class="text-sm text-slate-400 mb-4" id="tc-teacher-name">Ustoz</p>
+  <div class="space-y-4 text-left">
+  <input type="hidden" id="tc-teacher-id">
+  <div><label class="block text-sm text-slate-400 mb-1">Ajratiladigan Miqdor (Coin)</label><input type="number" id="tc-amount" class="w-full bg-slate-800 text-white rounded-lg px-4 py-2 focus:outline-none focus:border-primary text-center text-lg font-bold" value="500"></div>
+  <div class="flex gap-3 pt-2">
+  <button onclick="closeModal('teacher-coin-modal')" class="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Bekor qilish</button>
+  <button onclick="giveTeacherCoins()" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition">Ajratish</button>
+  </div>
+  </div>
+  </div>
+  </div>
 
  <!-- Buy Modal -->
  <div id="buy-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
@@ -693,6 +780,21 @@ tailwind.config = { theme: { extend: { colors: {
  <button onclick="closeModal('student-details-modal')" class="w-full py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600 transition">Yopish</button>
  </div>
  </div>
+
+ <!-- Gift Receivers Modal -->
+ <div id="gift-receivers-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hide flex items-center justify-center p-4">
+ <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl fade-in flex flex-col max-h-[90vh]">
+ <div class="flex justify-between items-center mb-4">
+ <h3 class="text-xl font-bold text-white" id="gift-receivers-title">Oluvchilar</h3>
+ <button onclick="closeModal('gift-receivers-modal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+ </div>
+ <div class="overflow-y-auto flex-1 pr-2 space-y-3" id="gift-receivers-list">
+ </div>
+ </div>
+ </div>
+
+ <!-- Notifications -->
+ <div id="notification-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
 
  <!-- TOAST NOTIFICATION -->
  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 pointer-events-none"></div>

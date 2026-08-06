@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -87,6 +88,15 @@ def init_db():
         )
     ''')
 
+    # Conditions (Shartlar)
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS conditions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            amount INTEGER NOT NULL
+        )
+    ''')
+
     # Boshlang'ich ma'lumotlar (faqat bo'sh bo'lsa)
     c.execute("SELECT COUNT(*) FROM users")
     if c.fetchone()[0] == 0:
@@ -101,7 +111,7 @@ def init_db():
             ('Murodjon (Test Ustoz)', 'ali', '123', 'teacher', 'Umumiy')
         ]
         for t in teachers:
-            c.execute("INSERT INTO users (name, login, password, role, coins, subject) VALUES (?, ?, ?, ?, 0, ?)", t)
+            c.execute("INSERT INTO users (name, login, password, role, coins, subject) VALUES (?, ?, ?, ?, 1000, ?)", t)
 
         # O'quvchilar
         students = [
@@ -132,6 +142,19 @@ def init_db():
         ]
         for p in products:
             c.execute("INSERT INTO products (name, price, img) VALUES (?, ?, ?)", p)
+
+    # Shartlar bo'sh bo'lsa boshlang'ich shartlar qo'shish
+    c.execute("SELECT COUNT(*) FROM conditions")
+    if c.fetchone()[0] == 0:
+        default_conditions = [
+            ('Uy vazifasi a\'lo topshirildi', 50),
+            ('Darsda faol ishtirok', 30),
+            ('Intizom va davomat 100%', 20),
+            ('Loyiha muvaffaqiyatli topshirildi', 100),
+            ('Qo\'shimcha vazifa bajarildi', 40)
+        ]
+        for cond in default_conditions:
+            c.execute("INSERT INTO conditions (title, amount) VALUES (?, ?)", cond)
 
     conn.commit()
     conn.close()
@@ -185,6 +208,12 @@ class OrderData(BaseModel):
 
 class CoinData(BaseModel):
     amount: int
+    teacher_id: Optional[int] = None
+    condition_title: Optional[str] = None
+
+class ConditionData(BaseModel):
+    title: str
+    amount: int
 
 class OrderStatus(BaseModel):
     status: str
@@ -230,8 +259,8 @@ def create_user(data: UserData):
 def update_user(user_id: int, data: UserData):
     db = get_db()
     db.execute(
-        "UPDATE users SET name=?, group_name=?, teacher_name=?, login=?, password=?, role=?, phone=?, subject=? WHERE id=?",
-        (data.name, data.group_name, data.teacher_name, data.login, data.password, data.role, data.phone or '', data.subject or '', user_id)
+        "UPDATE users SET name=?, group_name=?, teacher_name=?, login=?, password=?, role=?, phone=?, subject=?, coins=? WHERE id=?",
+        (data.name, data.group_name, data.teacher_name, data.login, data.password, data.role, data.phone or '', data.subject or '', data.coins or 0, user_id)
     )
     db.commit()
     user = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
@@ -249,16 +278,63 @@ def delete_user(user_id: int):
 @app.post("/api/users/{user_id}/give-coin")
 def give_coin(user_id: int, data: CoinData):
     db = get_db()
-    user = db.execute("SELECT coins FROM users WHERE id=?", (user_id,)).fetchone()
+    user = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     if not user:
         db.close()
-        raise HTTPException(status_code=404, detail="O'quvchi topilmadi")
+        raise HTTPException(status_code=404, detail="Foydalanuvchi topilmadi")
+
+    teacher_coins = None
+    if data.teacher_id:
+        teacher = db.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (data.teacher_id,)).fetchone()
+        if teacher:
+            if teacher['coins'] < data.amount:
+                db.close()
+                raise HTTPException(status_code=400, detail=f"Sizda yetarli coin yo'q! Mavjud coin: {teacher['coins']} ta")
+            new_t_coins = teacher['coins'] - data.amount
+            db.execute("UPDATE users SET coins=? WHERE id=?", (new_t_coins, data.teacher_id))
+            teacher_coins = new_t_coins
+
     new_coins = user['coins'] + data.amount
     db.execute("UPDATE users SET coins=? WHERE id=?", (new_coins, user_id))
     db.commit()
     updated = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     db.close()
-    return {"success": True, "new_coins": new_coins, "user": updated}
+    return {"success": True, "new_coins": new_coins, "user": updated, "teacher_coins": teacher_coins}
+
+# ─── Conditions (Shartlar) ───────────────────────────────────────────────────
+
+@app.get("/api/conditions")
+def get_conditions():
+    db = get_db()
+    conditions = db.execute("SELECT * FROM conditions ORDER BY id ASC").fetchall()
+    db.close()
+    return conditions
+
+@app.post("/api/conditions")
+def create_condition(data: ConditionData):
+    db = get_db()
+    cur = db.execute("INSERT INTO conditions (title, amount) VALUES (?, ?)", (data.title, data.amount))
+    db.commit()
+    new_cond = db.execute("SELECT * FROM conditions WHERE id=?", (cur.lastrowid,)).fetchone()
+    db.close()
+    return new_cond
+
+@app.put("/api/conditions/{condition_id}")
+def update_condition(condition_id: int, data: ConditionData):
+    db = get_db()
+    db.execute("UPDATE conditions SET title=?, amount=? WHERE id=?", (data.title, data.amount, condition_id))
+    db.commit()
+    updated = db.execute("SELECT * FROM conditions WHERE id=?", (condition_id,)).fetchone()
+    db.close()
+    return updated
+
+@app.delete("/api/conditions/{condition_id}")
+def delete_condition(condition_id: int):
+    db = get_db()
+    db.execute("DELETE FROM conditions WHERE id=?", (condition_id,))
+    db.commit()
+    db.close()
+    return {"success": True}
 
 # ─── Teachers (filterlangan) ──────────────────────────────────────────────────
 
@@ -415,4 +491,11 @@ app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("run:app", host="0.0.0.0", port=8000, reload=True)
+    import webbrowser
+    from threading import Timer
+
+    def open_browser():
+        webbrowser.open("http://127.0.0.1:8000")
+
+    Timer(1.5, open_browser).start()
+    uvicorn.run("run:app", host="127.0.0.1", port=8000, reload=True)
